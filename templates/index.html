@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block head %}{% endblock %}
+{% block body %}
+{% set soon = today + timedelta(days = 7) %}
+<div class = "content">
+    <h1 style = "text-align:center">Study Planner</h1>
+
+    <div style = "text-align: center; margin-bottom: 10px">
+        <a href = "{{ url_for('index', sort = sort, view = 'index') }}">All</a>
+        &nbsp;|&nbsp;
+        <a href = "{{ url_for('upcoming', sort = sort, view = 'upcoming') }}">Upcoming (7 days)</a>
+        &nbsp;|&nbsp;
+        <a href = "{{ url_for('overdue', sort = sort, view = 'overdue') }}">Overdue</a>
+    </div>
+
+    <div style = "text-align: center; margin-bottom: 10px">
+        <form method = "GET" action = "{{ url_for(view) }}" style = "display: inline">
+            <input type = "hidden" name = "view" value = "{{ view }}">
+            <label for = "sort"><strong>Sort by:</strong></label>
+
+            <select name = "sort" id = "sort" onchange = "this.form.submit()">
+                <option value = "due" {% if sort == 'due' %}selected{% endif %}>Due date</option>
+                <option value = "course" {% if sort == 'course' %}selected{% endif %}>Course</option>
+                <option value = "priority" {% if sort == 'priority' %}selected{% endif %}>Priority</option>
+                <option value = "hours" {% if sort == 'hours' %}selected{% endif %}>Estimated hours</option>
+            </select>
+        </form>
+    </div>
+
+    <p style = "text-align: center; margin-top: 0">
+        <strong>This week's total estimated hours: </strong>{{ weekly_hours }}
+    </p>
+
+    <table>
+        <tr>
+            <th>Title</th>
+            <th>Course</th>
+            <th>Due Date</th>
+            <th>Days Left (+ / -)</th>
+            <th>Estimated Hours</th>
+            <th>Priority</th>
+            <th>Done</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for task in tasks %}
+        {% set row_class = '' %}
+        {% if task.done %}
+        {% set row_class = 'done' %}
+        {% elif task.due_date < today %}
+        {% set row_class = 'overdue' %}
+        {% elif task.due_date <= soon %}
+        {% set row_class = 'upcoming' %}
+        {% endif %}
+        <tr class = "{{ row_class }}">
+            <td>{{ task.title }}</td>
+            <td>{{ task.course }}</td>
+            <td>{{ task.due_date.strftime('%Y-%m-%d') }}</td>
+            <td>
+            {% if task.done %}
+            —
+            {% else %}
+            {{ (task.due_date - today).days }}
+            {% endif %}
+            </td>
+            <td>{{ task.estimated_hours }}</td>
+            <td>
+                {% if task.priority == 1 %}
+                High
+                {% elif task.priority == 2 %}
+                Medium
+                {% else %}
+                Low
+                {% endif %}
+            </td>
+            <td>
+                <form action = "{{ url_for('toggle', id = task.id, sort = sort, view = view) }}" method = "POST">
+                    <input type = "checkbox" {% if task.done %}checked{% endif %} onchange = "this.form.submit()">
+                </form>
+            </td>
+            <td>
+                <form action = "{{ url_for('delete', id = task.id, sort = sort, view = view) }}" method = "POST" style = "display:inline;">
+                    <button type = "submit" class = "link-button">Delete</button>
+                </form>
+                <br>
+                <a href = "{{ url_for('update', id = task.id, sort = sort, view = view) }}">Update</a>
+            </td>
+        </tr>
+        {% endfor %}
+        <tr>
+            <form action = "{{ url_for('index', sort = sort, view = view) }}" method = "POST">
+                <td><input type = "text" name = "title" placeholder = "Title" required></td>
+                <td><input type = "text" name = "course" placeholder = "Course" required></td>
+                <td><input type = "date" name = "due_date" required></td>
+                <td></td>
+                <td><input type = "number" name = "estimated_hours" placeholder = "Hours" min = "0" required></td>
+                <td>
+                    <select name = "priority" required>
+                        <option value = "1">High</option>
+                        <option value = "2" selected>Medium</option>
+                        <option value = "3">Low</option>
+                    </select>
+                </td>
+                <td></td>
+                <td><input type = "submit" value = "Add Task"></td>
+            </form>
+        </tr>
+    </table>
+</div>
+{% endblock %}

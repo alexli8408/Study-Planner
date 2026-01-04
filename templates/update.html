@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block head %}{% endblock %}
+
+{% block body %}
+<div class = "content">
+    <h1 style = "text-align: center">Update Task</h1>
+
+    <div class = "form">
+        <form style = "text-align: center" action = "{{ url_for('update', id = task.id, sort = sort, view = view) }}" method = "POST">
+            <input type = "text" name = "title" placeholder = "Title" value = "{{ task.title }}" required>
+            <input type = "text" name = "course" placeholder = "Course" value = "{{ task.course }}" required>
+            <input type = "date" name = "due_date" value = "{{ task.due_date.strftime('%Y-%m-%d') }}" required>
+            <input type = "number" name = "estimated_hours" placeholder = "Hours" min = "0" value = "{{ task.estimated_hours }}" required>
+
+            <select name = "priority" required>
+                <option value = "1" {% if task.priority == 1 %}selected{% endif %}>High</option>
+                <option value = "2" {% if task.priority == 2 %}selected{% endif %}>Medium</option>
+                <option value = "3" {% if task.priority == 3 %}selected{% endif %}>Low</option>
+            </select>
+
+            <label>
+                Done?
+                <input type = "checkbox" name = "done" {% if task.done %}checked{% endif %}>
+            </label>
+
+            <br><br>
+            <input type = "submit" value = "Update Task">
+        </form>
+    </div>
+</div>
+{% endblock %}
